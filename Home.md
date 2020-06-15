@@ -30,7 +30,7 @@ This resulted in a graph as shown below.
 * On analyzing the logs it is found that sometimes 24 packets are sent in recovery non-stop. To restrict this behaviour, added condition in DoRecovery function of `tcp-linux-prr-recovery.cc` 
 `if(sendCount>1024) sendCount=1024`
 the resultant graph is as follows.
-![](https://github.com/manvitha-t/TICN/blob/master/figure%203.png)
+![](https://github.com/manvitha-t/TICN/blob/master/sendcount.jpg)
 * On observing the previous graph cwnd is touching 0 after waiting for the ACK of the retransmitted packet. We thought this delay of the ACK packet is due to the packets being sent in prr-recovery, so we commemnted the lines in prr-recovery that update cwnd (tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;). It resulted in cwnd reaching 4MSS instead of zero by the time we exited recovery.
 
 ## Week 4 (May 27-June 2, 2020)
