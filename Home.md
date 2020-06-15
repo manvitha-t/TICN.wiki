@@ -34,11 +34,12 @@ This resulted in a graph is better as shown below.
 ## Week 4 (May 27-June 2, 2020)
 * In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets have time to come fast(as per log info). There is no change in the graph, hence dropped the change.
 * Further we have checked dupAck function in prr-recovery to know that there are two conditions to enter recovery phase in dupAck function of tcp-socket-base.cc. Therefore commented else-if ( else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize),becuase we thought first condition is sufficient,part of the code and resultant graph seems to be overlapped to greater extent,but we have done this without understanding its importance so we removed the change,later we came to know it is very important condition.
-* In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet in slow start phase.but we decided , On receing the ACK of the first retransmitted packet we get out of recovery,becuase by that time all lost packets are retransmitted and their is no special need to stay in recovery hence made this code change.
+* In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet in slow start phase.but we decided , On receing the ACK of the first retransmitted packet we get out of recovery,becuase by that time all lost packets are retransmitted and their is no special need to stay in recovery hence made this code change in EnterRecovery function of tcp-socket-base.cc.
 m_recover =m_txBuffer->HeadSequence ();
-*  still garph is not matching, we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
-*On observing the graph cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function
-cwnd=getSsThresh() 
+* graph is not as expected but it gave a very important change to us, On observing the graph cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function
+cwnd=getSsThresh(),here is the graph 
+![](https://github.com/manvitha-t/TICN/blob/master/figure%204.png) 
+*  we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
 *resulted in this grpah,although graph is not overlapping we have confidence in our chnages as they are diven by previous grpahs and concept
 
 ## Week 5 (June 3-10, 2020)
