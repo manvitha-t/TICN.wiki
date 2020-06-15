@@ -1,18 +1,21 @@
 # This is a wiki for assignment in CS738
 ## Weekly Progress
-## week 1 (May 6-12, 2020)
+## Week 1 (May 6-12, 2020)
 * Docker installation and Setup.
 * Learnt working with docker, generated graphs of TCP Newreno both in linux and ns3.
-## week 2 (May 13-19, 2020)
 * Read about TCP Scalable
+## Week 2 (May 13-19, 2020)
 * setting up github repository and added necessary files to reproduce the work done so far.
-## week 3 (May 20-26, 2020)
 * cloned ns-3-dev repository from [here](https://gitlab.com/apoorvabhargava/ns-3-dev.git)
 * generated graphs of TCP Scalable in linux and ns3
 ![graph before making any changes in code](https://github.com/manvitha-t/TICN/blob/master/CwndA_old.png)
-* we thought generating logs will be helpful in debugging the error,studied a bit on that,For information on how to log and debug refer [ns3 logging manual](https://nsnam.org/docs/manual/html/logging.html),this is the log we used for all our debugging purposes log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info" ,this should be placed infront of ./waf command
+* we thought generating logs will be helpful in debugging the error,studied a bit on that.For information on how to log and debug refer [ns3 logging manual](https://nsnam.org/docs/manual/html/logging.html),this is the log we used for all our debugging purposes log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info" ,this should be placed infront of ./waf command
+## Week 3 (May 20-26, 2020)
 * We looked into TCP Scalable code to know that there is no slow start class. We later found it in tcp-congestion-ops.cc. We searched for the class which made calls to congestion avoidance, ssthresh in tcp-scalable.cc and slow start in tcp-congestion-ops.cc and found out that the calls are coming from tcp-scoket-base.cc.
-* We analyzed logs for tcp-socket-base.cc and came to know that there is a timeout due to which above graph is not overlapping. We thought of increasing Ack-timer to check whether graphs are overlapping or not,this is done to diagonse the problem ,we then looked into tcp-socket-base.cc to see where ACK-timer is being set.that is present in NewAck function of tcp-socket-base.cc. We changed  m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto); to m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;and got the following graph.
+* We analyzed logs for tcp-socket-base.cc and came to know that there is a timeout due to which above graph is not overlapping. We thought of increasing Ack-timer to check whether graphs are overlapping or not,this is done to diagonse the problem ,we then looked into tcp-socket-base.cc to see where ACK-timer is being set.that is present in NewAck function of tcp-socket-base.cc. We changed  
+m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto); 
+to 
+m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;and got the following graph.
 graph...
 *graph1
 * In tcp-socket-base.cc in ProcessAck function we changed the line 
@@ -22,7 +25,7 @@ if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS).
 This resulted in a graph close to the graph shown above. So we dropped the change Ack-timer=Ack-timer*100.
 * we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.  
 
-## week 4 (May 27-June 2, 2020)
+## Week 4 (May 27-June 2, 2020)
 * In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets have time to come fast(as per log info). There is no change in the graph, hence dropped the change.
 * Further we have checked dupAck function in prr-recovery to know that there are two conditions to enter recovery phase in dupAck function of tcp-socket-base.cc. Therefore commented else-if ( else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize),becuase we thought first condition is sufficient,part of the code and resultant graph seems to be overlapped to greater extent,but we have done this without understanding its importance so we removed the change,later we came to know it is very important condition.
 *when we are analyzing log we cam to see that at some time 24 packets are sent in recovery non-stop so we decided to restrict it and added change in recovery if(sendCount>1024) sendCount=1024,then graph seems to be overlapped to greater extent.
@@ -34,7 +37,7 @@ m_recover =m_txBuffer->HeadSequence ();
 cwnd=getSsThresh() 
 *resulted in this grpah,although graph is not overlapping we have confidence in our chnages as they are diven by previous grpahs and concept
 
-## week 5 (June 3-10, 2020)
+## Week 5 (June 3-10, 2020)
 * On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of DupAck function:
 SequenceNumber32 m_recover1;
 m_txBuffer->NextSeg (&m_recover1, false);
