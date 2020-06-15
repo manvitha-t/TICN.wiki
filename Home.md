@@ -34,34 +34,33 @@ the resultant graph is as follows.
 * On observing the previous graph cwnd is touching 0 after waiting for the ACK of the retransmitted packet. We thought this delay of the ACK packet is due to the packets being sent in prr-recovery, so we commemnted the lines in prr-recovery that update cwnd (tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;). It resulted in cwnd reaching 4MSS instead of zero by the time we exited recovery.
 
 ## Week 4 (May 27-June 2, 2020)
-* In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets have time to come fast(as per log info). There is no change in the graph, hence dropped the change.
-* Further we have checked dupAck function in prr-recovery to know that there are two conditions to enter recovery phase in dupAck function of tcp-socket-base.cc. Therefore commented else-if ( else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize),becuase we thought first condition is sufficient,part of the code and resultant graph seems to be overlapped to greater extent,but we have done this without understanding its importance so we removed the change,later we came to know it is very important condition.
-* In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet in slow start phase.but we decided , On receing the ACK of the first retransmitted packet we get out of recovery,becuase by that time all lost packets are retransmitted and their is no special need to stay in recovery hence made this code change in EnterRecovery function of tcp-socket-base.cc.
-m_recover =m_txBuffer->HeadSequence ();
-* graph is not as expected but it gave a very important change to us, On observing the graph cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in TcpLinuxPrrRecovery
-cwnd=getSsThresh(),here is the graph 
+* Still it is time taking to receive the ACK of retransmitted packet. In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets can reach fast (as per log info).There is no change in the graph, hence dropped the change.
+* Checked dupAck function in `tcp-linux-prr-recovery.cc` to know that there are two conditions to enter recovery phase in dupAck function of `tcp-socket-base.cc`. Therefore commented else-if part( `else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize)`, and resultant graph seems to be overlapped to greater extent, but later understanding its importance dropped the change.
+* In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet. On receing the ACK of the retransmitted packet we get out of recovery, hence made this code change in EnterRecovery function of `tcp-socket-base.cc`.
+`m_recover =m_txBuffer->HeadSequence ();`
+* On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in `tcp-linux-prr-recovery.cc`.
+`cwnd=getSsThresh();`
+The resulting graph is as follows. 
 ![](https://github.com/manvitha-t/TICN/blob/master/after_m_recover_change.jpeg)
-*  we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
-
+*  We thought sack is not implemeted properly,so checked if sack is working properly and hence made the change `m_sackEnabled=False` in dupAck function in `tcp-linux-prr-recovery.cc` and the resultant graph was worse therefore removed the change.
 
 ## Week 5 (June 3-10, 2020)
-* On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of DupAck function:
-SequenceNumber32 m_recover1;
-m_txBuffer->NextSeg (&m_recover1, false);
-m_recover1 consists of seq number of packet that need to be transmitted next,and we added condition that only when m_recover1 is less than highest seq number that is transmitted then only we enter into recivery becuase we enter into recpvery for lost packet that means seq number of that packet must be less that highest transmitted seq,hence made the changes in dupAck;
- if((m_dupAckCount == m_retxThresh) && (m_highRxAckMark >= m_recover)&&m_recover1<m_tcb->m_highTxMark)
-else if (m_txBuffer->IsLost (m_highRxAckMark)&&m_recover1<m_tcb->m_highTxMark)
-In second else if condition we removed tcb->segmentsize() because that is not necessary,here is the graph
+* On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of dupAck function:
+`SequenceNumber32 m_recover1;`
+`m_txBuffer->NextSeg (&m_recover1, false);`
+* On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets, hence made the changes in dupAck
+` if((m_dupAckCount == m_retxThresh) && (m_highRxAckMark >= m_recover)&&m_recover1<m_tcb->m_highTxMark)`
+`else if (m_txBuffer->IsLost (m_highRxAckMark)&&m_recover1<m_tcb->m_highTxMark)`
+In second else if condition of dupAck we removed tcb->segmentsize() because that is not necessary, the graph is as follows.
 ![](https://github.com/manvitha-t/TICN/blob/master/after_seq_change.jpeg)
 
-* In the resultant grpah again linux curve is little bit higher than ns-3,we saw that ns-3 is purly deeling with bytes not the segments so it will increase more because of 0.875 factor ,  hence made the change sed_b+1 in ssthresh of tcp-scalable.cc uint32_t ssThresh = static_cast<uint32_t> (std::max (2.0, segCwnd *b+1));
-graph 6
-* still we need to work on overlapping congestion avoidance phase of the plot. 
-* Observed the log and found that at a time 100 segments are being acknowledged,but we entered congestionavoidance phase for every acknowledgement  hence put the condition segmentsAcked=1 in tcp-socket-base.cc in processAck function 
- uint32_t segsAcked  = bytesAcked / m_tcb->m_segmentSize; chnages to segsAcked=1 ,little positive change has been observed
-
-* Also in ssThresh function i have changed segcwnd = getCwndInSegments since it is an inbuilt funciton we need not use bytesInFlight/segmentSize.graph is overlaped.
-
+* In the resultant graph again linux curve is little bit higher than ns-3, ns-3 is purely dealing with bytes not segments so it will increase more because of 0.875 factor , hence made the change in ssthresh of `tcp-scalable.cc` `uint32_t ssThresh = static_cast<uint32_t> (std::max (2.0, segCwnd *b+1));`
+The resultant graph is
+....graph 6
+* Still we need to work on overlapping congestion avoidance phase of the plot. 
+* Observed the log and found that at a time 100 segments are being acknowledged,but we enter congestion avoidance phase for every acknowledgement, hence put the condition `segmentsAcked=1` in processAck function of `tcp-socket-base.cc` instead of `uint32_t segsAcked  = bytesAcked / m_tcb->m_segmentSize;`.
+* In ssThresh function of `tcp-scalable.cc`, changed `segCwnd=bytesInFlight/segmentSize` to 
+`segCwnd = getCwndInSegments()` since it is an inbuilt funciton we need not use bytesInFlight/segmentSize.
 
 *final graph
 
