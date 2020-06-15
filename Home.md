@@ -43,7 +43,7 @@ the resultant graph is as follows.
 * On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in `tcp-linux-prr-recovery.cc`.
 `cwnd=getSsThresh();`
 The resulting graph is as follows. 
-![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.jpeg)
+![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.jpg)
 *  We thought sack is not implemeted properly,so checked if sack is working properly and hence made the change `m_sackEnabled=False` in dupAck function in `tcp-linux-prr-recovery.cc` and the resultant graph was worse therefore removed the change.
 
 ## Week 5 (June 3-10, 2020)
