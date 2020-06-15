@@ -56,7 +56,7 @@ The resulting graph is as follows.
 In second else if condition of dupAck we removed tcb->segmentsize() because that is not necessary, the graph is as follows.
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA5-1.png)
 * Still we need to work on overlapping congestion avoidance phase of the plot. 
-* Observed the log and found that at a time 100 segments are being acknowledged,but we enter congestion avoidance phase for every acknowledgement, hence put the condition `segmentsAcked=1` in  CongestionAvoidance function of `tcp-scalable.cc`, this is done because we are not using delayed ack and get ack for every packet, but if we are using delayed ack we need to change the value,this value can also be properly updated in tcp-socket-base.cc.
+* Observed the log and found that at a time 100 segments are being acknowledged,but we enter congestion avoidance phase for every acknowledgement, hence put the condition `segmentsAcked=1` in  CongestionAvoidance function of `tcp-scalable.cc`, this is done because we are not using delayed ack and get ack for every packet, but if we are using delayed ack we need to change the value,this value can also be properly updated in `tcp-socket-base.cc`.
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA5-2.png)
 * In the resultant graph again linux curve is little bit higher than ns-3, ns-3 is purely dealing with bytes not segments so it will increase more because of 0.875 factor , hence made the change in ssthresh of `tcp-scalable.cc` `uint32_t ssThresh = static_cast<uint32_t> (std::max (2.0, segCwnd *b+1));`
 * In ssThresh function of `tcp-scalable.cc`, changed `segCwnd=bytesInFlight/segmentSize` to 
