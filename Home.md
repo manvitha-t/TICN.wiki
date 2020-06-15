@@ -39,6 +39,7 @@ the resultant graph is as follows.
 * Checked dupAck function in `tcp-linux-prr-recovery.cc` to know that there are two conditions to enter recovery phase in dupAck function of `tcp-socket-base.cc`. Therefore commented else-if part( `else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize)`, and resultant graph seems to be overlapped to greater extent, but later understanding its importance dropped the change.
 * In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet. On receing the ACK of the retransmitted packet we get out of recovery, hence made this code change in EnterRecovery function of `tcp-socket-base.cc`.
 `m_recover =m_txBuffer->HeadSequence ();`
+* We dropped the change which is made in week 3, 5th point as it doesnt effect anything in the resultant graph.
 * On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in `tcp-linux-prr-recovery.cc`.
 `cwnd=getSsThresh();`
 The resulting graph is as follows. 
