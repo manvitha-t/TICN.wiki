@@ -53,12 +53,12 @@ The resulting graph is as follows.
 `else if (m_txBuffer->IsLost (m_highRxAckMark)&&m_recover1<m_tcb->m_highTxMark)`
 In second else if condition of dupAck we removed tcb->segmentsize() because that is not necessary, the graph is as follows.
 ![](https://github.com/manvitha-t/TICN/blob/master/after_seq_change.jpeg)
-
+* Observed the log and found that at a time 100 segments are being acknowledged,but we enter congestion avoidance phase for every acknowledgement, hence put the condition `segmentsAcked=1` in processAck function of `tcp-socket-base.cc` instead of `uint32_t segsAcked  = bytesAcked / m_tcb->m_segmentSize;`.
+....graphsmooth
 * In the resultant graph again linux curve is little bit higher than ns-3, ns-3 is purely dealing with bytes not segments so it will increase more because of 0.875 factor , hence made the change in ssthresh of `tcp-scalable.cc` `uint32_t ssThresh = static_cast<uint32_t> (std::max (2.0, segCwnd *b+1));`
 The resultant graph is
 ....graph 6
 * Still we need to work on overlapping congestion avoidance phase of the plot. 
-* Observed the log and found that at a time 100 segments are being acknowledged,but we enter congestion avoidance phase for every acknowledgement, hence put the condition `segmentsAcked=1` in processAck function of `tcp-socket-base.cc` instead of `uint32_t segsAcked  = bytesAcked / m_tcb->m_segmentSize;`.
 * In ssThresh function of `tcp-scalable.cc`, changed `segCwnd=bytesInFlight/segmentSize` to 
 `segCwnd = getCwndInSegments()` since it is an inbuilt funciton we need not use bytesInFlight/segmentSize.
 
