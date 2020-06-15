@@ -31,7 +31,8 @@ This resulted in a graph as shown below.
 `if(sendCount>1024) sendCount=1024`
 the resultant graph is as follows.
 ![](https://github.com/manvitha-t/TICN/blob/master/sendcount.jpg)
-* we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.
+* We came to conclusion that lot of time is being spent in recovery phase after we commented the updation of cwnd in `tcp-linux-prr-recovery.cc`. The line commented is `tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;`
+ and observed in the graph that, by the time we get out of recovery cwnd is decresed to 4 MSS.
 
 ## Week 4 (May 27-June 2, 2020)
 * In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets can reach fast (as per log info).There is no change in the graph, hence dropped the change.
