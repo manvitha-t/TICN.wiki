@@ -9,20 +9,21 @@
 * cloned ns-3-dev repository from [here](https://gitlab.com/apoorvabhargava/ns-3-dev.git)
 * generated graphs of TCP Scalable in linux and ns3
 ![graph before making any changes in code](https://github.com/manvitha-t/TICN/blob/master/CwndA_old.png)
-* we thought generating logs will be helpful in debugging the error,studied a bit on that.For information on how to log and debug refer [ns3 logging manual](https://nsnam.org/docs/manual/html/logging.html),this is the log we used for all our debugging purposes `log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info"` 
+* we thought generating logs will be helpful in debugging the error,studied a bit on that.For information on how to log and debug refer [ns3 logging manual](https://nsnam.org/docs/manual/html/logging.html),this is the log we used for all our debugging purposes
+`log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info"`
 this should be placed infront of ./waf command
 ## Week 3 (May 20-26, 2020)
-* We looked into TCP Scalable code to know that there is no slow start class. We later found it in tcp-congestion-ops.cc. We searched for the class which made calls to congestion avoidance, ssthresh in tcp-scalable.cc and slow start in tcp-congestion-ops.cc and found out that the calls are coming from tcp-scoket-base.cc.
-* We analyzed logs for tcp-socket-base.cc and came to know that there is a timeout due to which above graph is not overlapping. We thought of increasing Ack-timer to check whether graphs are overlapping or not,this is done to diagonse the problem ,we then looked into tcp-socket-base.cc to see where ACK-timer is being set.that is present in NewAck function of tcp-socket-base.cc. We changed 
+* We looked into TCP Scalable code to know that there is no slow start class. We later found it in tcp-`congestion-ops.cc`. We searched for the class which made calls to congestion avoidance, ssthresh in `tcp-scalable.cc` and slow start in tcp-congestion-ops.cc and found out that the calls are coming from `tcp-scoket-base.cc.`
+* We analyzed logs for `tcp-socket-base.cc` and came to know that there is a timeout due to which above graph is not overlapping. We thought of increasing Ack-timer to check whether graphs are overlapping or not,this is done to diagonse the problem ,we then looked into `tcp-socket-base.cc` to see where ACK-timer is being set which is present in NewAck function of `tcp-socket-base.cc`. We changed 
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto);`
 to
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;`
 and got the following graph.
 *graph1
-* In tcp-socket-base.cc in ProcessAck function we changed the line 
-if(m_isFirstPartialAck) 
+* In `tcp-socket-base.cc` in ProcessAck function we changed the line 
+`if(m_isFirstPartialAck)` 
 to 
-if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS). 
+`if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`
 This resulted in a graph close to the graph shown above. So we dropped the change Ack-timer=Ack-timer*100.
 * we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.  
 
