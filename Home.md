@@ -1,35 +1,37 @@
 # This is a wiki for assignment in CS738
 ## Weekly Progress
-## Week 1 (May 6-12, 2020)
+## Week 1 (March 9-15, 2020)
 * Docker installation and Setup.
-* Learnt working with docker, generated graphs of TCP Newreno both in linux and ns3.
-* Read about TCP Scalable
+* Learnt working with docker, generated graphs of TCP Newreno both in linux and ns-3.
+* Read about TCP Scalable.
 ## Week 2 (May 13-19, 2020)
-* setting up github repository and added necessary files to reproduce the work done so far.
-* cloned ns-3-dev repository from [here](https://gitlab.com/apoorvabhargava/ns-3-dev.git)
-* generated graphs of TCP Scalable in linux and ns3
+* Setting up github repository and added necessary files to reproduce the work done so far.
+* Cloned ns-3-dev repository from [here](https://gitlab.com/apoorvabhargava/ns-3-dev.git).
+* Generated graphs of TCP Scalable in linux and ns-3.
 ![graph before making any changes in code](https://github.com/manvitha-t/TICN/blob/master/CwndA_old.png)
-* we thought generating logs will be helpful in debugging the error,studied a bit on that.For information on how to log and debug refer [ns3 logging manual](https://nsnam.org/docs/manual/html/logging.html),this is the log we used for all our debugging purposes
+* Debugging is easier with logs.For information on how to log and debug refer [ns-3 logging manual](https://nsnam.org/docs/manual/html/logging.html),we used this log.
 `log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info"`
-this should be placed infront of ./waf command
+this should be placed infront of ./waf command.
 ## Week 3 (May 20-26, 2020)
-* We looked into TCP Scalable code to know that there is no slow start class. We later found it in tcp-`congestion-ops.cc`. We searched for the class which made calls to congestion avoidance, ssthresh in `tcp-scalable.cc` and slow start in tcp-congestion-ops.cc and found out that the calls are coming from `tcp-scoket-base.cc.`
-* We analyzed logs for `tcp-socket-base.cc` and came to know that there is a timeout due to which above graph is not overlapping. We thought of increasing Ack-timer to check whether graphs are overlapping or not,this is done to diagonse the problem ,we then looked into `tcp-socket-base.cc` to see where ACK-timer is being set which is present in NewAck function of `tcp-socket-base.cc`. We changed 
+* Examined `tcp-scalable.cc` for slow start class,found it in `tcp-congestion-ops.cc`. Also searched for the class which made calls to congestion avoidance, ssthresh in `tcp-scalable.cc` and slow start in `tcp-congestion-ops.cc` and found out that the calls are from `tcp-scoket-base.cc`.
+* In order to remove the timeout in ns-3 plot, increased Ack-timer to check whether graphs are overlapping or not, ACK-timer is present in NewAck function of `tcp-socket-base.cc`. Made the following change  
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto);`
 to
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;`
 and got the following graph.
 ![when we increased ack-timer](https://github.com/manvitha-t/TICN/blob/master/increase%20timoout.png)
-* As the graph is going out of way we removed above change.
+* The graph seems to be deviated from linux plot, hence dropped the change.
 * In `tcp-socket-base.cc` in ProcessAck function we changed the line 
 `if(m_isFirstPartialAck)` 
 to 
 `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`
-This resulted in a graph is better as shown below.
+This resulted in a graph as shown below.
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA_updated.png)
-* when we are analyzing log we cam to see that at some time 24 packets are sent in recovery non-stop so we decided to restrict it and added change in recovery if(sendCount>1024) sendCount=1024,then graph seems to be overlapped to greater extent.
+* On analyzing the logs it is found that sometimes 24 packets are sent in recovery non-stop. To restrict this behaviour, added condition in DoRecovery function of `tcp-linux-prr-recovery.cc` 
+`if(sendCount>1024) sendCount=1024`
+the resultant graph is as follows.
 ![](https://github.com/manvitha-t/TICN/blob/master/figure%203.png)
-* we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.  
+* On observing the previous graph cwnd is touching 0 after waiting for the ACK of the retransmitted packet. We thought this delay of the ACK packet is due to the packets being sent in prr-recovery, so we commemnted the lines in prr-recovery that update cwnd (tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;). It resulted in cwnd reaching 4MSS instead of zero by the time we exited recovery.
 
 ## Week 4 (May 27-June 2, 2020)
 * In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets have time to come fast(as per log info). There is no change in the graph, hence dropped the change.
