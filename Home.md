@@ -40,7 +40,7 @@ m_recover =m_txBuffer->HeadSequence ();
 cwnd=getSsThresh(),here is the graph 
 ![](https://github.com/manvitha-t/TICN/blob/master/figure%204.png) 
 *  we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
-*resulted in this grpah,although graph is not overlapping we have confidence in our chnages as they are diven by previous grpahs and concept
+
 
 ## Week 5 (June 3-10, 2020)
 * On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of DupAck function:
