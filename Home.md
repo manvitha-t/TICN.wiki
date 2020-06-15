@@ -49,10 +49,9 @@ m_txBuffer->NextSeg (&m_recover1, false);
 m_recover1 consists of seq number of packet that need to be transmitted next,and we added condition that only when m_recover1 is less than highest seq number that is transmitted then only we enter into recivery becuase we enter into recpvery for lost packet that means seq number of that packet must be less that highest transmitted seq,hence made the changes in dupAck;
  if((m_dupAckCount == m_retxThresh) && (m_highRxAckMark >= m_recover)&&m_recover1<m_tcb->m_highTxMark)
 else if (m_txBuffer->IsLost (m_highRxAckMark)&&m_recover1<m_tcb->m_highTxMark)
-In second else if condition we removed tcb->segmentsize() because that is not necessary
+In second else if condition we removed tcb->segmentsize() because that is not necessary,here is the graph
+![](https://github.com/manvitha-t/TICN/blob/master/after_seq_change.jpeg)
 
-resultant graph...
-*graph3
 * In the resultant grpah again linux curve is little bit higher than ns-3,we saw that ns-3 is purly deeling with bytes not the segments so it will increase more because of 0.875 factor ,  hence made the change sed_b+1 in ssthresh of tcp-scalable.cc
 graph 6
 * still we need to work on overlapping congestion avoidance phase of the plot. 
