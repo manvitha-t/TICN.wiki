@@ -20,20 +20,20 @@ to
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;`
 and got the following graph.
 ![when we increased ack-timer](https://github.com/manvitha-t/TICN/blob/master/increase%20timoout.png)
-*As the graph is going out of way we removed the change.
+* As the graph is going out of way we removed above change.
 * In `tcp-socket-base.cc` in ProcessAck function we changed the line 
 `if(m_isFirstPartialAck)` 
 to 
 `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`
 This resulted in a graph is better as shown below.
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA_updated.png)
+* when we are analyzing log we cam to see that at some time 24 packets are sent in recovery non-stop so we decided to restrict it and added change in recovery if(sendCount>1024) sendCount=1024,then graph seems to be overlapped to greater extent.
+![](https://github.com/manvitha-t/TICN/blob/master/figure%203.png)
 * we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.  
 
 ## Week 4 (May 27-June 2, 2020)
 * In order to reduce this time we updated the code in prr-recovery to send packets only upto the highest sequence number i.e, send lost packets and stop so that ACK packets have time to come fast(as per log info). There is no change in the graph, hence dropped the change.
 * Further we have checked dupAck function in prr-recovery to know that there are two conditions to enter recovery phase in dupAck function of tcp-socket-base.cc. Therefore commented else-if ( else if (m_txBuffer->IsLost (m_highRxAckMark+tcb->segmentsize),becuase we thought first condition is sufficient,part of the code and resultant graph seems to be overlapped to greater extent,but we have done this without understanding its importance so we removed the change,later we came to know it is very important condition.
-*when we are analyzing log we cam to see that at some time 24 packets are sent in recovery non-stop so we decided to restrict it and added change in recovery if(sendCount>1024) sendCount=1024,then graph seems to be overlapped to greater extent.
-*graph 2
 * In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet in slow start phase.but we decided , On receing the ACK of the first retransmitted packet we get out of recovery,becuase by that time all lost packets are retransmitted and their is no special need to stay in recovery hence made this code change.
 m_recover =m_txBuffer->HeadSequence ();
 *  still garph is not matching, we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
