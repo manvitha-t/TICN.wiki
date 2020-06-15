@@ -38,7 +38,7 @@ This resulted in a graph is better as shown below.
 m_recover =m_txBuffer->HeadSequence ();
 * graph is not as expected but it gave a very important change to us, On observing the graph cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in TcpLinuxPrrRecovery
 cwnd=getSsThresh(),here is the graph 
-![](https://github.com/manvitha-t/TICN/blob/master/figure%204.png) 
+![](https://github.com/manvitha-t/TICN/blob/master/after_m_recover_change.jpeg)
 *  we thought sack is not implemeted properly,so checked if sack is working properly and hence made the change m_sackEnabled=False in dupAck function and the resultant graph was worse therefore removed the change.
 
 
