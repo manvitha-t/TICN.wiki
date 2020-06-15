@@ -19,7 +19,7 @@ this should be placed infront of ./waf command
 to
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;`
 and got the following graph.
-*graph1
+![when we increased ack-timer](https://github.com/manvitha-t/TICN/blob/master/increase%20timoout.png)
 * In `tcp-socket-base.cc` in ProcessAck function we changed the line 
 `if(m_isFirstPartialAck)` 
 to 
