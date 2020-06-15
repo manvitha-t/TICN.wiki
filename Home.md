@@ -43,7 +43,7 @@ the resultant graph is as follows.
 * On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in `tcp-linux-prr-recovery.cc`.
 `cwnd=getSsThresh();`
 The resulting graph is as follows. 
-![](https://github.com/manvitha-t/TICN/blob/master/after_m_recover_change.jpeg)
+![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.jpeg)
 *  We thought sack is not implemeted properly,so checked if sack is working properly and hence made the change `m_sackEnabled=False` in dupAck function in `tcp-linux-prr-recovery.cc` and the resultant graph was worse therefore removed the change.
 
 ## Week 5 (June 3-10, 2020)
@@ -61,7 +61,10 @@ In second else if condition of dupAck we removed tcb->segmentsize() because that
 * In the resultant graph again linux curve is little bit higher than ns-3, ns-3 is purely dealing with bytes not segments so it will increase more because of 0.875 factor , hence made the change in ssthresh of `tcp-scalable.cc` `uint32_t ssThresh = static_cast<uint32_t> (std::max (2.0, segCwnd *b+1));`
 * In ssThresh function of `tcp-scalable.cc`, changed `segCwnd=bytesInFlight/segmentSize` to 
 `segCwnd = getCwndInSegments()` since it is an inbuilt funciton we need not use bytesInFlight/segmentSize.
+* The obtained final grpaph is as follows
+![final graph 30](https://github.com/manvitha-t/TICN/blob/master/final%20for%2030.png)
+![final graph 50](https://github.com/manvitha-t/TICN/blob/master/final_50.png)
 
-*final graph
+
 
 
