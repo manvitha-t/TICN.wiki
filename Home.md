@@ -1,9 +1,9 @@
 # This is a wiki for assignment in CS738
-## weekly progress
+## Weekly Progress
 ## week 1 (May 6-12, 2020)
 * Docker installation and Setup.
 * Learnt working with docker, generated graphs of TCP Newreno both in linux and ns3.
-## week 2 (May 13-19,2020)
+## week 2 (May 13-19, 2020)
 * Read about TCP Scalable
 * setting up github repository and added necessary files to reproduce the work done so far.
 ## week 3 (May 20-26, 2020)
