@@ -20,11 +20,13 @@ to
 `m_rto = Max (m_rtt->GetEstimate () + Max (m_clockGranularity, m_rtt->GetVariation () * 4), m_minRto)*100;`
 and got the following graph.
 ![when we increased ack-timer](https://github.com/manvitha-t/TICN/blob/master/increase%20timoout.png)
+*As the graph is going out of way we removed the change.
 * In `tcp-socket-base.cc` in ProcessAck function we changed the line 
 `if(m_isFirstPartialAck)` 
 to 
 `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`
-This resulted in a graph close to the graph shown above. So we dropped the change Ack-timer=Ack-timer*100.
+This resulted in a graph is better as shown below.
+![](https://github.com/manvitha-t/TICN/blob/master/CwndA_updated.png)
 * we came to conclusion that lot of time is being spent in recovery when we commented the updation of cwnd in LinuxPrrRecovery(this line is commented tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;) and saw the graph that, by the time we get out of recovery  cwnd is decresed to 4 segments size.  
 
 ## Week 4 (May 27-June 2, 2020)
