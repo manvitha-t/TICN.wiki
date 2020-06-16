@@ -47,7 +47,7 @@ The resulting graph is as follows.
 *  We thought sack is not implemeted properly,so checked if sack is working properly and hence made the change `m_sackEnabled=False` in dupAck function in `tcp-linux-prr-recovery.cc` and the resultant graph was worse therefore removed the change.
 
 ## Week 5 (June 3-10, 2020)
-* On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of dupAck function in `tcp-socket-base.cc`:
+> * On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets ,hence added two lines in begining of dupAck function in `tcp-socket-base.cc`:
 `SequenceNumber32 m_recover1;`
 `m_txBuffer->NextSeg (&m_recover1, false);`
 * On observing the log it is found that the algorithm is entering into recovery phase for already retransmitted packets, hence made the changes in dupAck
