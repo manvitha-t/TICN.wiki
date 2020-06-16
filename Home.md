@@ -25,8 +25,7 @@ and got the following graph.
 > * In `tcp-socket-base.cc` in ProcessAck function we changed the line 
 > `if(m_isFirstPartialAck)` 
 > to 
-> `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`
-> This resulted in a graph as shown below.
+> `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`This resulted in a graph as shown below.
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA_updated.png)
 * On analyzing the logs it is found that sometimes 24 packets are sent in recovery non-stop. To restrict this behaviour, added condition in DoRecovery function of `tcp-linux-prr-recovery.cc` 
 `if(sendCount>1024) sendCount=1024`
