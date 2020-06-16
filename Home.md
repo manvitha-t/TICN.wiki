@@ -9,7 +9,7 @@
 * Cloned ns-3-dev repository from [here](https://gitlab.com/apoorvabhargava/ns-3-dev.git).
 * Generated graphs of TCP Scalable in linux and ns-3.
 ![graph before making any changes in code](https://github.com/manvitha-t/TICN/blob/master/CwndA_old.png)
-* Debugging is easier with logs.For information on how to log and debug refer [ns-3 logging manual](https://www.nsnam.org/docs/manual/html/logging.html),we used this log.
+* Debugging is easier with logs.For information on how to log and debug refer [ns-3 logging manual](https://www.nsnam.org/docs/manual/html/logging.html),we used the following log.
 `log:NS_LOG="TcpScalable:TcpLinuxPrrRecovery=level_info:TcpSocketBase:TcpCongestionOps=level_info"`
 this should be placed infront of ./waf command.
 ## Week 3 (May 20-26, 2020)
