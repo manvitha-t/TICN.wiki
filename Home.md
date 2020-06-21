@@ -22,7 +22,7 @@ to
 and got the following graph.
 ![when we increased ack-timer](https://github.com/manvitha-t/TICN/blob/master/increase%20timoout.png)
 * The graph seems to be deviated from linux plot, hence dropped the change.
-> * In `tcp-socket-base.cc` in ProcessAck function we changed the line `if(m_isFirstPartialAck)` to `if(m_isFirstPartialAck&&m_tcb->congState==TcpSocketState::CA_LOSS)`This resulted in a graph as shown below.
+> * In `tcp-socket-base.cc` in ProcessAck function we changed the line `if(m_isFirstPartialAck)` to `if(m_isFirstPartialAck&&m_tcb->m_congState==TcpSocketState::CA_LOSS)`This resulted in a graph as shown below.
 
 
 ![](https://github.com/manvitha-t/TICN/blob/master/CwndA_updated.png)
