@@ -29,7 +29,7 @@ and got the following graph.
 * On analyzing the logs it is found that sometimes 24 packets are sent in recovery non-stop. To restrict this behaviour, added condition in DoRecovery function of `tcp-linux-prr-recovery.cc` 
 `if(sendCount>1024) sendCount=1024`
 the resultant graph is as follows.
-![](https://github.com/manvitha-t/TICN/blob/master/sendcount.jpg)
+![](https://github.com/manvitha-t/TICN/blob/master/sendcount.png)
 * We came to conclusion that lot of time is being spent in recovery phase after we commented the updation of cwnd in `tcp-linux-prr-recovery.cc`. The line commented is `tcb->m_cWnd = tcb->m_bytesInFlight + sendCount;`
  and observed in the graph that, by the time we get out of recovery cwnd is decresed to 4 MSS.
 
@@ -44,7 +44,7 @@ the resultant graph is as follows.
   tcb->m_cWndInfl = tcb->m_cWnd;`
 The resulting graph is as follows. 
 
-![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.jpg)
+![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.png)
 *  We thought sack is not implemeted properly,so checked if sack is working properly and hence made the change `m_sackEnabled=False` in dupAck function in `tcp-linux-prr-recovery.cc` and the resultant graph was worse therefore removed the change.
 
 ## Week 5 (June 3-10, 2020)
