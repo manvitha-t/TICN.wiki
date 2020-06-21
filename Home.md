@@ -39,8 +39,9 @@ the resultant graph is as follows.
 > * In the resulted plot comparing linux and ns-3 plot there seems to be lot of time being spent in recovery by ns-3. On checking the log function it became obvious that on entering recovery phase we are not exiting till we get last sent packet. On receing the ACK of the retransmitted packet we get out of recovery, hence made this code change in EnterRecovery function of `tcp-socket-base.cc`.
 >`m_recover = m_tcb->m_highTxMark;` to `m_recover =m_txBuffer->HeadSequence ();`
 * We dropped the change which is made in week 3, 6th point as it doesnt effect anything in the resultant graph.
-> * On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the line in the exit recovery function in `tcp-linux-prr-recovery.cc`.
-`cwnd=getSsThresh();`
+> * On observing the graph, cwnd increase in linux is gradual whereas in ns-3 it is a direct jump after recovery, hence commented the following lines in the exit recovery function in `tcp-linux-prr-recovery.cc`.
+` tcb->m_cWnd = tcb->m_ssThresh.Get ();
+  tcb->m_cWndInfl = tcb->m_cWnd;`
 The resulting graph is as follows. 
 
 ![](https://github.com/manvitha-t/TICN/blob/master/cwnd4-1.jpg)
